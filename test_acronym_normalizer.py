@@ -49,6 +49,14 @@ class TestConflation(unittest.TestCase):
         self.assertEqual(norm.normalize('עו"ד'), 'עו"ד')
         self.assertEqual(norm.normalize(f"עו{GERSHAYIM}ד"), 'עו"ד')
 
+    def test_doubled_geresh_conflates_like_gershayim(self):
+        # Two geresh characters typed back to back (אמ׳׳ן) are a common gershayim
+        # substitute -- must conflate the same as a real gershayim/quote.
+        self.assertEqual(self.norm.normalize("אמ׳׳ן"), f"אמ{GERSHAYIM}ן")
+
+    def test_doubled_ascii_apostrophe_conflates_like_gershayim(self):
+        self.assertEqual(self.norm.normalize("אמ''ן"), f"אמ{GERSHAYIM}ן")
+
     def test_sentence_context(self):
         s = 'הפגישה עם העו"ד וגם עו' + GERSHAYIM + 'ד התקיימה במשרד'
         out = self.norm.normalize(s)

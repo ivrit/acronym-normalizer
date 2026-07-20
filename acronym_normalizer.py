@@ -4,7 +4,8 @@
 
 Normalizes quote/prime variants to one ASCII convention, and — as its headline feature —
 CONFLATES Hebrew acronym (ראשי תיבות) spellings that differ only in which quote mark they
-use, e.g. `עו"ד` (ASCII), `עו״ד` (Hebrew gershayim), `עו”ד` (curly), onto one canonical
+use, e.g. `עו"ד` (ASCII), `עו״ד` (Hebrew gershayim), `עו”ד` (curly), or two single-quote-class
+characters typed back to back as a gershayim substitute (`עו''ד`, `עו׳׳ד`), onto one canonical
 form: a single Hebrew gershayim (״, U+05F4) before the last letter -> `עו״ד`.
 
 Conflation only fires on tokens that ALREADY carry an internal quote mark between Hebrew
@@ -58,9 +59,17 @@ _GERSHAYIM = "״"            # ״ canonical acronym marker
 _DQUOTE_CHARS = '"' + "".join(chr(cp) for cp, ascii_ch in _QUOTE_MAP.items() if ascii_ch == '"')
 _DQUOTE_CLASS = "".join(re.escape(ch) for ch in _DQUOTE_CHARS)
 
-# An acronym candidate: >=1 Hebrew letter, an internal quote-class char, then >=1 more
-# Hebrew letter(s), with optional further internal-quote groups (א"א"ב), as ONE token.
-_ACRONYM_RE = re.compile(rf'[{_HEB}]+(?:[{_DQUOTE_CLASS}][{_HEB}]+)+')
+# Every codepoint that counts as a "single quote" marker (geresh, ASCII ', curly ', prime).
+# Writers sometimes type two of these in a row as a gershayim substitute (אמ׳׳ן instead of
+# אמ"ן/אמ״ן) -- typically when a keyboard/input method makes a real gershayim awkward to
+# reach. Two single-quote-class characters back to back count as one double-quote marker.
+_SQUOTE_CHARS = "'" + "".join(chr(cp) for cp, ascii_ch in _QUOTE_MAP.items() if ascii_ch == "'")
+_SQUOTE_CLASS = "".join(re.escape(ch) for ch in _SQUOTE_CHARS)
+
+# An acronym candidate: >=1 Hebrew letter, an internal quote-class marker (one double-quote-
+# class char, OR two single-quote-class chars in a row), then >=1 more Hebrew letter(s), with
+# optional further internal-quote groups (א"א"ב), as ONE token.
+_ACRONYM_RE = re.compile(rf'[{_HEB}]+(?:(?:[{_DQUOTE_CLASS}]|[{_SQUOTE_CLASS}]{{2}})[{_HEB}]+)+')
 
 # Whitespace runs (for collapse_whitespace)
 _WS_RE = re.compile(r"[ \t]+")
@@ -189,7 +198,7 @@ class Normalizer:
         return report
 
 
-_STRIP_RE = re.compile(f"[{_DQUOTE_CLASS}]")
+_STRIP_RE = re.compile(f"[{_DQUOTE_CLASS}{_SQUOTE_CLASS}]")
 
 
 def _bare(token: str) -> str:

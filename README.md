@@ -4,13 +4,21 @@ Standalone text normalizer for Hebrew. Its main job: conflate the different quot
 spellings of an acronym (ראשי תיבות) onto one canonical form.
 
 ```
-עו"ד / עו”ד / עו״ד   ->   עו״ד
+עו"ד / עו”ד / עו״ד / עו''ד / עו׳׳ד   ->   עו״ד
 ```
 
 A bare letter run with no quote mark (`עוד`) is left untouched, since it can be a real
 word on its own (e.g. `עוד` = "more/still/yet").
 
 Single file, no dependencies beyond the Python standard library.
+
+## Scope
+
+Handles quote-mark variation only: ASCII `"`/`'`, curly quotes, guillemets, primes, Hebrew
+gershayim/geresh, and two single-quote-class characters typed back to back as a gershayim
+substitute (`עו''ד`, `עו׳׳ד`). It does **not** handle acronyms marked with a hyphen, dot, or
+slash instead of a quote mark (e.g. `ח-ן`, `א.נ.א.נ.`, `א/ק`) — that's a different marking
+convention, not a quote variant, and isn't covered here.
 
 ## Install
 
